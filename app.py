@@ -1,8 +1,3 @@
-# ============================================================
-# QuantDesk Elite — Flask Backend Server
-# Author: Darshan Pipada
-# ============================================================
-
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 import yfinance as yf
@@ -41,27 +36,20 @@ def index():
 @app.route("/api/scan")
 def scan():
     ticker = request.args.get("ticker", "").upper().strip()
-
     if not ticker:
         return jsonify({"error": "No ticker provided"}), 400
-
     info = TICKER_INFO.get(ticker)
     yf_symbol = info["yf"] if info and "yf" in info else ticker
-
     try:
         print(f"[QuantDesk] Fetching {ticker} ({yf_symbol})...")
-
         stock = yf.Ticker(yf_symbol)
         hist = stock.history(period="1y")
-
         if hist.empty:
             return jsonify({"error": f"No data found for {ticker}"}), 404
-
         prev_close = float(hist["Close"].iloc[-2])
         curr_close = float(hist["Close"].iloc[-1])
         chg = round(curr_close - prev_close, 2)
         chg_pct = round((chg / prev_close) * 100, 2)
-
         result = compute_all_indicators(ticker, hist)
         result["chg"] = chg
         result["chg_pct"] = chg_pct
@@ -69,10 +57,8 @@ def scan():
         result["cur"] = info["cur"] if info else "USD"
         result["name"] = info["name"] if info else ticker
         result["live"] = True
-
         print(f"[QuantDesk] {ticker} → Score:{result['total']} Signal:{result['overall'].upper()}")
         return jsonify(result)
-
     except Exception as e:
         print(f"[QuantDesk] Error: {e}")
         return jsonify({"error": str(e)}), 500
@@ -85,14 +71,5 @@ def tickers():
     })
 
 if __name__ == "__main__":
-    print("=" * 50)
-    print("  QuantDesk Elite — by Darshan Pipada")
-    print("  http://localhost:5000")
-    print("=" * 50)
-    if __name__ == "__main__":
-    print("=" * 50)
-    print("  QuantDesk Elite — by Darshan Pipada")
-    print("  http://localhost:5000")
-    print("=" * 50)
     from waitress import serve
     serve(app, host='0.0.0.0', port=5000)
